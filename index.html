@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Calories et macros</title>
+  <meta name="description" content="Calcule ton besoin en énergie, les calories et les macros de tes repas, et tiens ton carnet de la semaine.">
+  <link rel="stylesheet" href="style.css?v=202612070621">
+</head>
+<body class="page-calories">
+  <header class="site-header">
+    <div class="wrap">
+      <h1>Calories et macros</h1>
+      <p class="lead">Calcule ton besoin en énergie par jour, puis les calories, protides, glucides et lipides d'un aliment, d'un plat ou de ta recette.</p>
+    </div>
+  </header>
+  <nav class="tabs" aria-label="Sections">
+    <div class="wrap tabs-inner">
+      <a href="#calcul">Mon repas</a>
+      <a href="#carnet">Mon carnet</a>
+      <a href="#besoin">Mon besoin</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section id="calcul">
+      <h2>Mon repas ou ma recette</h2>
+
+      <div class="search-bar">
+        <label for="cherche" class="sr-only">Chercher un aliment ou un plat</label>
+        <input id="cherche" type="search" placeholder="Aliment ou plat : beurre, saumon, pizza, blanquette…" autocomplete="off">
+      </div>
+      <div id="resultats" class="cal-resultats" aria-live="polite"></div>
+
+      <div class="table-scroll">
+        <table class="cal-table">
+          <thead>
+            <tr><th>Denrée</th><th>g</th><th>kcal</th><th title="Protides (g)">P</th><th title="Glucides (g)">G</th><th title="Lipides (g)">L</th><th><span class="sr-only">Retirer</span></th></tr>
+          </thead>
+          <tbody id="lignes"></tbody>
+          <tfoot id="total"></tfoot>
+        </table>
+      </div>
+      <p class="small">P = protides, G = glucides, L = lipides (en grammes).</p>
+      <p id="vide" class="small">Aucun aliment pour l'instant. Cherche un aliment ou un plat ci-dessus (plus de 3 300 au choix) : il est ajouté pour 100 g, change ensuite le poids.</p>
+
+      <div class="couverts cal-portions">
+        <label for="portions">Nombre de portions</label>
+        <input id="portions" type="number" min="1" max="500" value="4" inputmode="numeric">
+        <button type="button" class="btn btn-light" id="vider">Tout effacer</button>
+        <button type="button" class="btn btn-light" id="imprimer">Imprimer</button>
+      </div>
+
+      <div id="bilan"></div>
+
+      <form id="form-carnet" class="card cal-form cal-carnet-form" hidden>
+        <h3 class="cal-large">Je l'ai mangé : ajouter à mon carnet</h3>
+        <label class="cal-large">Nom du repas ou du plat <input name="nom" maxlength="80" placeholder="ex. Blanquette et riz"></label>
+        <label>Jour <input name="jour" type="date" required></label>
+        <label>Repas
+          <select name="repas">
+            <option>Petit-déjeuner</option><option selected>Déjeuner</option><option>Goûter</option><option>Dîner</option><option>Autre</option>
+          </select>
+        </label>
+        <label>Portions mangées <input name="portions" type="number" min="0.25" max="50" step="0.25" value="1" inputmode="decimal" required></label>
+        <button class="btn" type="submit">Ajouter au carnet</button>
+        <p id="carnet-ok" class="small cal-large" aria-live="polite"></p>
+      </form>
+
+      <details class="card cal-perso">
+        <summary>Ajouter une denrée qui n'est pas dans la liste</summary>
+        <p class="small">Recopie les valeurs « pour 100 g » de l'étiquette (tableau des valeurs nutritionnelles).</p>
+        <form id="form-perso" class="cal-form">
+          <label>Nom <input name="nom" required maxlength="60"></label>
+          <label>Poids utilisé (g) <input name="g" type="number" min="0" step="any" required value="100"></label>
+          <label>Énergie (kcal / 100 g) <input name="kcal" type="number" min="0" step="any" required></label>
+          <label>Protéines (g / 100 g) <input name="p" type="number" min="0" step="any" required value="0"></label>
+          <label>Glucides (g / 100 g) <input name="gl" type="number" min="0" step="any" required value="0"></label>
+          <label>Lipides (g / 100 g) <input name="l" type="number" min="0" step="any" required value="0"></label>
+          <button class="btn" type="submit">Ajouter</button>
+        </form>
+      </details>
+    </section>
+
+    <section id="carnet">
+      <h2>Mon carnet de la semaine</h2>
+      <p>Ce que tu as ajouté avec le bouton « Ajouter au carnet », jour par jour, et la somme de la semaine. Le carnet est gardé seulement sur ce téléphone (rien n'est envoyé).</p>
+      <div class="cal-semaine-nav">
+        <button type="button" class="btn btn-light" id="sem-prec" aria-label="Semaine précédente">◀</button>
+        <strong id="sem-titre"></strong>
+        <button type="button" class="btn btn-light" id="sem-suiv" aria-label="Semaine suivante">▶</button>
+      </div>
+      <div id="carnet-semaine"></div>
+      <div id="carnet-jours"></div>
+      <div class="card cal-sauvegarde">
+        <h3>Changer d'appareil</h3>
+        <p class="small">Ton carnet et ton besoin sont gardés sur cet appareil seulement. Pour les retrouver sur un autre téléphone ou ordinateur, sauvegarde-les dans un fichier (envoie-le toi par mail, ou mets-le sur ton Drive), puis récupère ce fichier sur l'autre appareil. Pense à sauvegarder de temps en temps.</p>
+        <div class="actions">
+          <button type="button" class="btn" id="sauver">Sauvegarder (fichier)</button>
+          <label class="btn btn-light" for="recuperer">Récupérer un fichier</label>
+          <input type="file" id="recuperer" accept=".json,application/json" class="sr-only">
+        </div>
+        <p id="sauvegarde-msg" class="small" aria-live="polite"></p>
+      </div>
+      <p><button type="button" class="btn btn-light" id="carnet-vider">Effacer tout le carnet</button></p>
+    </section>
+
+    <section id="besoin">
+      <h2>Mon besoin par jour</h2>
+      <p>Ton corps dépense de l'énergie même au repos (métabolisme de base), puis selon ton activité. Remplis ces cases : le calcul est fait sur ton téléphone, rien n'est envoyé. Seul le résultat est gardé, pour comparer ton carnet à ton besoin.</p>
+      <form id="form-besoin" class="card cal-form">
+        <label>Sexe
+          <select name="sexe"><option value="f">Fille / femme</option><option value="h">Garçon / homme</option></select>
+        </label>
+        <label>Âge (ans) <input name="age" type="number" min="10" max="100" inputmode="numeric" required></label>
+        <label>Poids (kg), à changer s'il évolue <input name="poids" type="number" min="25" max="250" step="any" inputmode="decimal" required></label>
+        <label>Taille (cm) <input name="taille" type="number" min="120" max="230" inputmode="numeric" required></label>
+        <label class="cal-large">Activité
+          <select name="nap">
+            <option value="1.4">Peu active (assis, pas de sport)</option>
+            <option value="1.6">Moyenne (cours, un peu de sport)</option>
+            <option value="1.8" selected>Active (debout en cuisine, sport)</option>
+            <option value="2.0">Très active (sport intense en plus)</option>
+          </select>
+        </label>
+        <button class="btn" type="submit">Calculer</button>
+      </form>
+      <div id="resultat-besoin" aria-live="polite"></div>
+    </section>
+
+    <section id="rappel">
+      <h2>Rappel de cours</h2>
+      <div class="card">
+        <p><strong>Les macronutriments</strong> sont les nutriments qui apportent de l'énergie :</p>
+        <ul>
+          <li><strong>Protides</strong> (protéines) : 1 g = <strong>4 kcal</strong> (17 kJ). Rôle bâtisseur : muscles, peau, organes.</li>
+          <li><strong>Glucides</strong> (sucres, amidon) : 1 g = <strong>4 kcal</strong> (17 kJ). Rôle énergétique rapide.</li>
+          <li><strong>Lipides</strong> (matières grasses) : 1 g = <strong>9 kcal</strong> (38 kJ). Rôle énergétique de réserve.</li>
+          <li>À savoir : l'<strong>alcool</strong> apporte aussi de l'énergie : 1 g = 7 kcal (29 kJ), sans aucun intérêt nutritionnel.</li>
+        </ul>
+        <p>Répartition conseillée de l'énergie de la journée : <strong>10 à 20 %</strong> de protides, <strong>40 à 55 %</strong> de glucides, <strong>35 à 40 %</strong> de lipides.</p>
+        <p class="small">1 kcal = 4,18 kJ. Repères d'un adulte pour une journée (étiquetage européen) : 2 000 kcal, 50 g de protéines, 260 g de glucides, 70 g de lipides.</p>
+        <p class="small">Attention à bien choisir l'aliment <strong>cru</strong> ou <strong>cuit</strong> selon ce que tu pèses : 100 g de riz cru donnent environ 300 g de riz cuit.</p>
+        <p class="small">Source des valeurs : Anses. 2025. Table de composition nutritionnelle des aliments Ciqual (<a href="https://ciqual.anses.fr/">ciqual.anses.fr</a>), licence ouverte Etalab 2.0.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="signature">Calories et macros</p>
+      <p class="credit">Valeurs nutritionnelles : Anses, table Ciqual 2025 (licence ouverte Etalab 2.0)</p>
+    </div>
+  </footer>
+
+  <script src="calories-data.js?v=202612070621"></script>
+  <script src="calories.js?v=202612070621"></script>
+</body>
+</html>
