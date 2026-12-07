@@ -23,3 +23,11 @@ lui répondre simplement, sans jargon. Né le 07/12/2026 de la page « Calories 
 - Commits : configuration git anonyme (`users.noreply.github.com`), jamais l'adresse Gmail du propriétaire.
 - Ne pas mentionner la MFR. Garder `<meta name="robots" content="noindex, nofollow">`.
 - Une version synchronisée (page Claude, pour le propriétaire seul) existe à part, sur claude.ai.
+
+## Version synchronisée (page Claude)
+
+`page-claude/` : sources de la page publiée sur claude.ai (artefact « Calories et macros », slug
+5060adf1-1c71-4e8e-922d-001289b78c29), pour le propriétaire seul. Même calcul, mais le carnet et le besoin sont gardés
+dans la capacité `db` (espace privé `data/users/<id>/` : document `profil`, un document `s-<lundi>` par semaine).
+Dans une page Claude, `confirm()`, `print()` et les téléchargements sont bloqués : confirmation par double appui.
+Pour republier : copier le dossier dans le scratchpad puis `publish_files` (le client refuse les chemins hors du dossier de travail).

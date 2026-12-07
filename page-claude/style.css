@@ -1,0 +1,242 @@
+/* Calories et macros — feuille de style.
+   Couleurs : jaune #F3D03E · ocre doré #CBA052 · ocre brun #9C5221 · brun foncé #5B2B21
+   vert forêt #4A5A1C · bleu ardoise #6A9FB5 · bleu nuit #1F2A44 · rouge brique #7C2529 · noir #101820
+   Polices libres (SIL OFL) hébergées dans polices/ : rien n'est chargé depuis l'extérieur. */
+:root {
+  --c-jaune: #F3D03E;
+  --c-ocre-dore: #CBA052;
+  --c-ocre-brun: #9C5221;
+  --c-brun-fonce: #5B2B21;
+  --c-brun-terre: #4F2C1D;
+  --c-vert-clair: #737B2C;
+  --c-vert-foret: #4A5A1C;
+  --c-gris-bleu: #C1C6C8;
+  --c-bleu-ardoise: #6A9FB5;
+  --c-bleu-nuit: #1F2A44;
+  --c-brique: #7C2529;
+  --c-noir: #101820;
+
+  /* Fond inox clair (plan de travail), papier blanc, encre Black 6 */
+  --bg: #eceeed;
+  --card: #ffffff;
+  --ink: var(--c-noir);
+  --muted: #4f5860;
+  --header: var(--c-bleu-nuit);
+  --accent: var(--c-ocre-brun);
+  --accent-soft: #f4e7d6;
+  --inox: #dde2e3;
+  --line: #d3d8da;
+  --ok: var(--c-vert-foret);
+  --ok-soft: #e8edd5;
+  --ko: var(--c-brique);
+  --ko-soft: #f3dedd;
+  --radius: 8px;
+
+  --f-titre: "Barlow Condensed", "Arial Narrow", sans-serif-condensed, system-ui, sans-serif;
+  --f-texte: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Polices libres (SIL OFL), hébergées dans polices/ : rien n'est chargé depuis l'extérieur.
+   Barlow Condensed pour les titres (lettrage des étiquettes de cuisine),
+   Atkinson Hyperlegible pour le texte (dessinée pour être lisible par tous). */
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-style: normal; font-display: swap; src: url("polices/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-style: italic; font-display: swap; src: url("polices/atkinson-hyperlegible-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-style: normal; font-display: swap; src: url("polices/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-style: normal; font-display: swap; src: url("polices/barlow-condensed-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-style: normal; font-display: swap; src: url("polices/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+
+body {
+  margin: 0;
+  font-family: var(--f-texte);
+  font-size: 1.0625rem;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+h1, h2, h3, h4, summary, .tabs a, .btn, .chip, .fiche-item-titre, .theme-titre, .score-final { font-family: var(--f-titre); }
+h1, h2, h3, h4 { line-height: 1.1; letter-spacing: .005em; }
+:focus-visible { outline: 3px solid var(--c-jaune); outline-offset: 2px; }
+a { color: var(--accent); }
+
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+
+/* ---------- En-tête ---------- */
+.site-header { background: var(--header); color: #fff; padding-top: 32px; background-size: cover; background-position: center; }
+.site-header h1, .site-header .lead, .site-header .eyebrow { text-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.site-header .formateur { margin: -6px 0 18px; font-size: .9rem; color: #fff; opacity: .8; text-shadow: 0 1px 3px rgba(0,0,0,.35); }
+h1 { margin: 0 0 10px; font-size: clamp(2.6rem, 9vw, 4rem); font-weight: 700; line-height: .95; letter-spacing: -.005em; }
+h1 .h1-titre, h1 .h1-suite { display: block; }
+h1 .h1-suite { font-size: .52em; font-weight: 600; letter-spacing: .02em; margin-top: .25em; opacity: .9; }
+.lead { margin: 0 0 20px; max-width: 32em; opacity: .95; }
+
+.site-header { padding-bottom: 4px; }
+.tabs {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--header);
+  border-bottom: 4px solid var(--c-jaune);
+  box-shadow: 0 2px 6px rgba(0,0,0,.12);
+}
+.tabs-inner { display: flex; gap: 4px; overflow-x: auto; padding-top: 4px; padding-bottom: 4px; }
+.tabs a {
+  color: #fff; text-decoration: none; font-weight: 600; font-size: 1.15rem; letter-spacing: .01em;
+  padding: 6px 14px; border-radius: 6px;
+  white-space: nowrap;
+}
+.tabs a:hover, .tabs a:focus-visible { background: rgba(255,255,255,.18); }
+
+/* ---------- Sections ---------- */
+section { padding: 40px 0 8px; }
+h2 { font-size: clamp(1.9rem, 6vw, 2.3rem); font-weight: 700; margin: 0 0 16px; color: var(--c-bleu-nuit); }
+main > section > h2::after { content: ""; display: block; width: 48px; height: 4px; margin-top: 8px; background: var(--c-jaune); }
+h3 { font-size: 1.3rem; font-weight: 700; margin: 22px 0 8px; color: var(--c-bleu-nuit); }
+h4 { margin: 0 0 6px; color: var(--accent); }
+.muted { color: var(--muted); margin-top: -8px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+
+details.card { padding: 0 18px; margin-bottom: 8px; }
+details summary {
+  cursor: pointer; font-weight: 700; font-size: 1.4rem; color: var(--c-bleu-nuit);
+  list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 14px 0;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::after {
+  content: "+"; flex: none; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 1.3rem; line-height: 1;
+  border: 2px solid var(--accent); color: var(--accent);
+}
+details[open] { border-left: 5px solid var(--c-jaune); padding-bottom: 14px; }
+details[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+details[open] summary::after { content: "−"; background: var(--accent); color: #fff; }
+details summary:hover::after { background: var(--accent); color: #fff; }
+
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--inox); color: var(--c-bleu-nuit); font-size: .9rem; }
+td:first-child { font-weight: 600; }
+
+
+.site-footer { padding: 32px 0; color: var(--muted); font-size: .9rem; text-align: center; }
+.site-footer p { margin: 0 0 4px; }
+.site-footer .signature { color: var(--ink); font-weight: 600; }
+.site-footer .credit { font-size: .78rem; }
+.site-footer .credit a { color: var(--muted); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tabs a[aria-current="page"] { background: rgba(255,255,255,.22); }
+.small { font-size: .85rem; }
+
+.search-bar { margin: 24px 0 12px; }
+.search-bar input {
+  width: 100%; font: inherit; font-size: 1.05rem;
+  padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink);
+}
+.search-bar input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.infos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
+.info { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; }
+.info-label { font-family: var(--f-titre); font-size: .95rem; color: var(--accent); font-weight: 600; }
+.info-val { font-weight: 600; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+.btn {
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+  font-size: 1.15rem; letter-spacing: .01em;
+  background: var(--accent); color: #fff; border: 2px solid var(--accent);
+  border-radius: 6px; padding: 8px 16px;
+}
+.btn:hover { background: var(--c-brun-fonce); border-color: var(--c-brun-fonce); }
+.btn-light:hover { background: var(--accent-soft); color: var(--c-brun-fonce); }
+.btn-light { background: #fff; color: var(--accent); }
+
+.fiche-section { margin-top: 26px; }
+.h-section { font-size: 1.6rem; margin: 0 0 12px; padding-bottom: 6px; border-bottom: 3px solid var(--c-jaune); }
+
+.couverts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.couverts label { font-weight: 700; }
+.couverts input { width: 90px; font: inherit; font-size: 1.05rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+
+.table-scroll { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+
+/* =========================================================
+   Compteur de calories et macros
+   Protides bleu ardoise, glucides ocre doré, lipides ocre brun
+   ========================================================= */
+.cal-resultats { display: grid; gap: 6px; margin-bottom: 14px; }
+.cal-choix {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
+  font: inherit; background: #fff; color: var(--ink); cursor: pointer;
+  border: 2px solid var(--line); border-radius: 8px; padding: 10px 14px;
+}
+.cal-choix:hover, .cal-choix:focus-visible { border-color: var(--accent); }
+.cal-choix-nom { font-weight: 700; }
+.cal-choix .small { color: var(--muted); }
+.cal-table td, .cal-table th { white-space: nowrap; }
+.cal-table td:first-child { white-space: normal; min-width: 90px; }
+.cal-table { font-size: .9rem; }
+.cal-table td, .cal-table th { padding: 8px 4px; }
+.cal-table input { width: 58px; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
+.cal-table tfoot th { background: var(--accent-soft); color: var(--c-brun-fonce); font-size: 1rem; }
+.cal-suppr { font: inherit; background: none; border: 0; color: var(--ko); cursor: pointer; padding: 4px 8px; font-size: 1.1rem; }
+.cal-portions { margin-top: 16px; }
+.cal-bilan { margin: 12px 0 18px; }
+.cal-bilan h3:first-child { margin-top: 0; }
+.cal-bilan .info .small { color: var(--muted); }
+.cal-barre { display: flex; height: 34px; border-radius: 8px; overflow: hidden; background: var(--inox); }
+.cal-barre span { display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: .9rem; }
+.cal-barre .p, .cal-legende .p { background: var(--c-bleu-ardoise); }
+.cal-barre .g, .cal-legende .g { background: var(--c-ocre-dore); }
+.cal-barre .l, .cal-legende .l { background: var(--c-ocre-brun); }
+.cal-barre .a, .cal-legende .a { background: var(--c-brique); }
+.cal-barre .g { color: var(--c-noir); }
+.cal-legende { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 8px 0; font-size: .92rem; }
+.cal-legende > span { white-space: nowrap; }
+.cal-legende .pt { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; }
+.cal-perso { margin-top: 10px; }
+.cal-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; align-items: end; }
+.cal-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: .95rem; }
+.cal-form .cal-large { grid-column: 1 / -1; }
+.cal-form select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; max-width: 100%; }
+.cal-form input { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.page-calories [hidden] { display: none !important; }
+.cal-ecart { margin: 0 0 8px; font-weight: 700; }
+.cal-ecart::first-letter { text-transform: uppercase; }
+.cal-ecart.moins { color: var(--c-vert-foret); }
+.cal-ecart.plus { color: var(--c-brique); }
+.cal-carnet-form { margin: 12px 0 18px; border-left: 5px solid var(--c-vert-foret); }
+.cal-carnet-form h3 { margin: 0; }
+.cal-semaine-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 14px; text-align: center; }
+.cal-semaine-nav .btn { padding: 6px 14px; }
+.cal-jour { margin-bottom: 10px; }
+.cal-sauvegarde { border-left: 5px solid var(--c-bleu-ardoise); }
+.cal-sauvegarde h3 { margin-top: 0; }
+label.btn { display: inline-block; }
+.actions:has(#recuperer:focus-visible) label.btn { outline: 3px solid var(--c-jaune); outline-offset: 2px; }
+.cal-jour h3 { margin: 0 0 4px; display: flex; justify-content: space-between; gap: 8px; }
+.cal-jour-total { color: var(--accent); }
+.cal-jour .small { margin: 0 0 8px; color: var(--muted); }
+.cal-jour-liste { list-style: none; margin: 0; padding: 0; }
+.cal-jour-liste li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+@media print {
+  body.page-calories .search-bar, body.page-calories .cal-resultats, body.page-calories .cal-perso,
+  body.page-calories .cal-portions .btn, body.page-calories .cal-suppr, body.page-calories #rappel { display: none !important; }
+  body.page-calories .cal-table input { border: 0; width: 50px; padding: 0; }
+  body.page-calories .cal-barre span { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* Bandeau de synchronisation (page Claude) */
+.cal-sync { margin: 0; padding: 8px 16px; font-size: .9rem; text-align: center; background: var(--inox); color: var(--muted); }
+.cal-sync.ok { background: var(--ok-soft); color: var(--ok); }
+.cal-sync.ko { background: var(--ko-soft); color: var(--ko); font-weight: 600; }
