@@ -93,7 +93,7 @@ function afficher() {
 function bilan(tot) {
   var zone = el("bilan");
   if (!recette.length || tot.kcal <= 0) { zone.innerHTML = ""; return; }
-  var n = Math.max(1, parseInt(el("portions").value, 10) || 1);
+  var n = 1; // les poids saisis sont ceux du repas
   var por = {}; Object.keys(tot).forEach(function (k) { por[k] = tot[k] / n; });
   // Part de l'énergie apportée par chaque nutriment (4, 4, 9 et 7 kcal par gramme)
   var e = { p: tot.p * 4, g: tot.g * 4, l: tot.l * 9, a: tot.alc * 7 }, eT = e.p + e.g + e.l + e.a || 1;
@@ -106,7 +106,7 @@ function bilan(tot) {
 
   zone.innerHTML =
     '<div class="card cal-bilan">' +
-      '<h3>Par portion <span class="small">(' + n + " portion" + (n > 1 ? "s" : "") + ", " + nb(por.poids, 0) + " g environ)</span></h3>" +
+      '<h3>Pour ce repas <span class="small">(' + nb(por.poids, 0) + " g)</span></h3>" +
       '<div class="infos">' +
         info("Énergie", nb(por.kcal, 0) + " kcal", nb(por.kcal * 4.184, 0) + " kJ · " + rep(por.kcal, R.kcal)) +
         info("Protides", nb(por.p, 1) + " g", rep(por.p, R.p)) +
@@ -122,7 +122,7 @@ function bilan(tot) {
       '<p class="cal-legende"><span><span class="pt p"></span> Protides ' + pc.p + ' %</span><span><span class="pt g"></span> Glucides ' + pc.g +
         ' %</span><span><span class="pt l"></span> Lipides ' + pc.l + " %</span>" + (pc.a ? '<span><span class="pt a"></span> Alcool ' + pc.a + " %</span>" : "") + "</p>" +
       '<p class="small">' + (tot.poids > 0 ? nb(tot.kcal / tot.poids * 100, 0) + " kcal pour 100 g de préparation. " : "") +
-        "Pour toute la recette : " + nb(tot.kcal, 0) + " kcal (" + nb(tot.kcal * 4.184, 0) + " kJ).</p>" +
+        "</p>" +
     "</div>";
 }
 function info(t, v, s) {
@@ -157,9 +157,8 @@ el("lignes").addEventListener("click", function (e) {
   recette.splice(+b.dataset.i, 1);
   afficher();
 });
-el("portions").addEventListener("input", afficher);
 el("vider").addEventListener("click", function () {
-  if (recette.length && !confirm("Effacer toute la recette ?")) return;
+  if (recette.length && !confirm("Effacer tout le repas ?")) return;
   recette = []; afficher();
 });
 el("imprimer").addEventListener("click", function () { window.print(); });
@@ -292,13 +291,12 @@ el("form-carnet").jour.value = isoJour(new Date());
 el("form-carnet").addEventListener("submit", function (e) {
   e.preventDefault();
   var f = e.target, t = totaux();
-  var n = Math.max(1, parseInt(el("portions").value, 10) || 1);
-  var mange = Math.max(0, parseFloat(String(f.portions.value).replace(",", ".")) || 0) / n; // part de la recette mangée
+  var mange = 1; // les poids saisis sont ceux du repas mangé
   var nom = f.nom.value.trim() || recette.map(function (x) { return x.nom.split(",")[0]; }).slice(0, 3).join(", ");
   carnet.push({ id: Date.now(), d: f.jour.value || isoJour(new Date()), r: f.repas.value, nom: nom,
     kcal: Math.round(t.kcal * mange), p: +(t.p * mange).toFixed(1), g: +(t.g * mange).toFixed(1), l: +(t.l * mange).toFixed(1) });
   var ok = stocker(CLE_CARNET, carnet);
-  el("carnet-ok").textContent = ok ? "Ajouté au carnet (" + nb(Math.round(t.kcal * mange), 0) + " kcal). Tu peux effacer la recette et en faire une autre."
+  el("carnet-ok").textContent = ok ? "Ajouté au carnet (" + nb(Math.round(t.kcal * mange), 0) + " kcal). Appuie sur « Tout effacer » pour noter un autre repas."
                                    : "Impossible de garder le carnet sur ce téléphone (navigation privée ?).";
   f.nom.value = "";
   lundiAffiche = lundiDe(new Date(f.jour.value + "T12:00"));
