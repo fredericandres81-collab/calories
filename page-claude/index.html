@@ -45,16 +45,7 @@
         </table>
       </div>
       <p class="small">P = protides, G = glucides, L = lipides (en grammes).</p>
-      <p id="vide" class="small">Aucun aliment pour l'instant. Cherche un aliment ou un plat ci-dessus (plus de 3 300 au choix) : il est ajouté pour 100 g, change ensuite le poids.</p>
-
-      <div class="couverts cal-portions">
-        <button type="button" class="btn btn-light" id="vider">Tout effacer</button>
-      </div>
-
-      <div id="bilan"></div>
-
       <form id="form-carnet" class="card cal-form cal-carnet-form" hidden>
-        <h3 class="cal-large">Je l'ai mangé : ajouter à mon carnet</h3>
         <label class="cal-large">Nom du repas ou du plat <input name="nom" maxlength="80" placeholder="ex. Blanquette et riz"></label>
         <label>Jour <input name="jour" type="date" required></label>
         <label>Repas
@@ -65,6 +56,13 @@
         <button class="btn" type="submit">Ajouter au carnet</button>
         <p id="carnet-ok" class="small cal-large" aria-live="polite"></p>
       </form>
+      <p id="vide" class="small">Aucun aliment pour l'instant. Cherche un aliment ou un plat ci-dessus (plus de 3 300 au choix) : il est ajouté pour 100 g, change ensuite le poids.</p>
+
+      <div class="couverts cal-portions">
+        <button type="button" class="btn btn-light" id="vider">Tout effacer</button>
+      </div>
+
+      <div id="bilan"></div>
 
       <details class="card cal-perso">
         <summary>Ajouter une denrée qui n'est pas dans la liste</summary>
