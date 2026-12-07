@@ -5,6 +5,15 @@ var CLES = ["kcal", "p", "g", "l", "su", "fi", "ags", "sel", "alc"];
 // Repères d'un adulte pour une journée (étiquetage européen, règlement UE 1169/2011)
 var REPERES = { kcal: 2000, p: 50, g: 260, l: 70, su: 90, ags: 20, sel: 6 };
 var recette = []; // {nom, g (poids en grammes), v: {kcal, p, g, l, su, fi, ags, sel, alc} pour 100 g}
+var CLE_REPAS = "calories-repas-en-cours";
+function repasChange() { stocker(CLE_REPAS, recette); } // le repas en cours reste sur l'appareil
+function repasPropre(x) { // repas en cours relu de la mémoire : on ne garde que des valeurs simples
+  if (!Array.isArray(x)) return [];
+  return x.filter(function (a) { return a && typeof a.nom === "string" && a.v && typeof a.v === "object"; }).slice(0, 100).map(function (a) {
+    var v = {}; CLES.forEach(function (k) { v[k] = +a.v[k] || 0; });
+    return { nom: a.nom.slice(0, 120), g: Math.max(0, +a.g || 0), v: v };
+  });
+}
 
 function el(id) { return document.getElementById(id); }
 function sansAccent(s) { return s.toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[̀-ͯ]/g, ""); }
@@ -53,7 +62,7 @@ function chercher() {
 
 function ajouter(nom, g, v) {
   recette.push({ nom: nom, g: g, v: v });
-  afficher();
+  afficher(); repasChange();
   var champs = document.querySelectorAll("#lignes input");
   if (champs.length) { champs[champs.length - 1].focus(); champs[champs.length - 1].select(); }
 }
@@ -150,16 +159,17 @@ el("lignes").addEventListener("input", function (e) {
   var t = totaux();
   el("total").innerHTML = ligneTotal(t);
   bilan(t);
+  repasChange();
 });
 el("lignes").addEventListener("click", function (e) {
   var b = e.target.closest(".cal-suppr");
   if (!b) return;
   recette.splice(+b.dataset.i, 1);
-  afficher();
+  afficher(); repasChange();
 });
 el("vider").addEventListener("click", function () {
   if (recette.length && !confirm("Effacer tout le repas ?")) return;
-  recette = []; afficher();
+  recette = []; afficher(); repasChange();
 });
 el("imprimer").addEventListener("click", function () { window.print(); });
 el("form-perso").addEventListener("submit", function (e) {
@@ -421,5 +431,6 @@ el("recuperer").addEventListener("change", function (e) {
   lecteur.readAsText(fichier);
 });
 
+recette = repasPropre(lire(CLE_REPAS, []));
 afficher();
 afficherCarnet();

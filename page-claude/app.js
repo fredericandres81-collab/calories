@@ -5,6 +5,18 @@ var CLES = ["kcal", "p", "g", "l", "su", "fi", "ags", "sel", "alc"];
 // Repères d'un adulte pour une journée (étiquetage européen, règlement UE 1169/2011)
 var REPERES = { kcal: 2000, p: 50, g: 260, l: 70, su: 90, ags: 20, sel: 6 };
 var recette = []; // {nom, g (poids en grammes), v: {kcal, p, g, l, su, fi, ags, sel, alc} pour 100 g}
+var brouillonLu = false, minuteurRepas = null;
+function repasChange() { // le repas en cours est gardé dans le compte (doc « brouillon »), écrit 0,6 s après la dernière frappe
+  clearTimeout(minuteurRepas);
+  minuteurRepas = setTimeout(function () { ecrire("brouillon", { repas: recette.map(function (a) { return { nom: a.nom, g: a.g, v: a.v }; }) }); }, 600);
+}
+function repasPropre(x) { // repas en cours relu de la mémoire : on ne garde que des valeurs simples
+  if (!Array.isArray(x)) return [];
+  return x.filter(function (a) { return a && typeof a.nom === "string" && a.v && typeof a.v === "object"; }).slice(0, 100).map(function (a) {
+    var v = {}; CLES.forEach(function (k) { v[k] = +a.v[k] || 0; });
+    return { nom: a.nom.slice(0, 120), g: Math.max(0, +a.g || 0), v: v };
+  });
+}
 
 function el(id) { return document.getElementById(id); }
 function sansAccent(s) { return s.toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[̀-ͯ]/g, ""); }
@@ -53,7 +65,7 @@ function chercher() {
 
 function ajouter(nom, g, v) {
   recette.push({ nom: nom, g: g, v: v });
-  afficher();
+  afficher(); repasChange();
   var champs = document.querySelectorAll("#lignes input");
   if (champs.length) { champs[champs.length - 1].focus(); champs[champs.length - 1].select(); }
 }
@@ -150,16 +162,17 @@ el("lignes").addEventListener("input", function (e) {
   var t = totaux();
   el("total").innerHTML = ligneTotal(t);
   bilan(t);
+  repasChange();
 });
 el("lignes").addEventListener("click", function (e) {
   var b = e.target.closest(".cal-suppr");
   if (!b) return;
   recette.splice(+b.dataset.i, 1);
-  afficher();
+  afficher(); repasChange();
 });
 el("vider").addEventListener("click", function () {
   if (!recette.length) return;
-  confirmer(el("vider"), "Appuie encore pour effacer", function () { recette = []; afficher(); });
+  confirmer(el("vider"), "Appuie encore pour effacer", function () { recette = []; afficher(); repasChange(); });
 });
 el("form-perso").addEventListener("submit", function (e) {
   e.preventDefault();
@@ -236,10 +249,14 @@ function recevoir(snap) {
       if (Array.isArray(v.historique)) h = v.historique.filter(function (x) { return x && x.d && +x.kcal > 0; })
         .map(function (x) { return { d: String(x.d).slice(0, 10), kcal: Math.round(+x.kcal), poids: +x.poids || null }; });
       if (v.profil && typeof v.profil === "object") pr = v.profil;
+    } else if (doc.id === "brouillon" && !brouillonLu) {
+      brouillonLu = true; // seulement à l'ouverture, et si rien n'a encore été saisi
+      if (!recette.length) recette = repasPropre(v.repas);
     } else if (doc.id.indexOf("s-") === 0 && Array.isArray(v.repas)) {
       v.repas.forEach(function (x) { if (x && x.d && typeof x.kcal === "number") c.push(propre(x)); });
     }
   });
+  brouillonLu = true;
   carnet = c; historique = h.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
   besoinPerso = historique.length ? historique[historique.length - 1].kcal : null;
   var premiere = profil === null && pr !== null;
