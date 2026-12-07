@@ -302,13 +302,12 @@ el("form-carnet").addEventListener("submit", function (e) {
   e.preventDefault();
   var f = e.target, t = totaux();
   var mange = 1; // les poids saisis sont ceux du repas mangé
-  var nom = f.nom.value.trim() || recette.map(function (x) { return x.nom.split(",")[0]; }).slice(0, 3).join(", ");
+  var nom = recette.map(function (x) { return x.nom.split(",")[0]; }).slice(0, 3).join(", ");
   carnet.push({ id: Date.now(), d: f.jour.value || isoJour(new Date()), r: f.repas.value, nom: nom,
     kcal: Math.round(t.kcal * mange), p: +(t.p * mange).toFixed(1), g: +(t.g * mange).toFixed(1), l: +(t.l * mange).toFixed(1) });
   var ok = stocker(CLE_CARNET, carnet);
   el("carnet-ok").textContent = ok ? "Ajouté au carnet (" + nb(Math.round(t.kcal * mange), 0) + " kcal). Appuie sur « Tout effacer » pour noter un autre repas."
                                    : "Impossible de garder le carnet sur ce téléphone (navigation privée ?).";
-  f.nom.value = "";
   lundiAffiche = lundiDe(new Date(f.jour.value + "T12:00"));
   afficherCarnet();
 });

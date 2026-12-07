@@ -378,7 +378,7 @@ el("form-carnet").addEventListener("submit", function (e) {
   e.preventDefault();
   var f = e.target, t = totaux();
   var mange = 1; // les poids saisis sont ceux du repas mangé
-  var nom = f.nom.value.trim() || recette.map(function (x) { return x.nom.split(",")[0]; }).slice(0, 3).join(", ");
+  var nom = recette.map(function (x) { return x.nom.split(",")[0]; }).slice(0, 3).join(", ");
   var jour = f.jour.value || isoJour(new Date());
   carnet.push({ id: Date.now(), d: jour, r: f.repas.value, nom: nom.slice(0, 80),
     kcal: Math.round(t.kcal * mange), p: +(t.p * mange).toFixed(1), g: +(t.g * mange).toFixed(1), l: +(t.l * mange).toFixed(1) });
@@ -388,7 +388,6 @@ el("form-carnet").addEventListener("submit", function (e) {
     el("carnet-ok").textContent = ok ? "Ajouté au carnet et enregistré (" + nb(kcal, 0) + " kcal). Appuie sur « Tout effacer » pour noter un autre repas."
                                      : "Ajouté, mais pas enregistré dans ton compte (voir le message en haut).";
   });
-  f.nom.value = "";
   lundiAffiche = lundiDe(new Date(jour + "T12:00"));
   afficherCarnet();
 });
