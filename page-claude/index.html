@@ -120,6 +120,11 @@
         </label>
         <button class="btn" type="submit">Calculer</button>
       </form>
+      <form id="form-besoin-manuel" class="card cal-form">
+        <label class="cal-large">Ou entre ton besoin toi-même (kcal par jour), par exemple celui donné par un médecin ou un diététicien
+          <input name="kcal" type="number" min="800" max="6000" step="1" inputmode="numeric" required></label>
+        <button class="btn" type="submit">Enregistrer ce besoin</button>
+      </form>
       <div id="resultat-besoin" aria-live="polite"></div>
     </section>
 

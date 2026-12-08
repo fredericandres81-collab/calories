@@ -247,7 +247,7 @@ function recevoir(snap) {
     var v = doc.data() || {};
     if (doc.id === "profil") {
       if (Array.isArray(v.historique)) h = v.historique.filter(function (x) { return x && x.d && +x.kcal > 0; })
-        .map(function (x) { return { d: String(x.d).slice(0, 10), kcal: Math.round(+x.kcal), poids: +x.poids || null }; });
+        .map(function (x) { var y = { d: String(x.d).slice(0, 10), kcal: Math.round(+x.kcal), poids: +x.poids || null }; if (x.manuel) y.manuel = true; return y; });
       if (v.profil && typeof v.profil === "object") pr = v.profil;
     } else if (doc.id === "brouillon" && !brouillonLu) {
       brouillonLu = true; // seulement à l'ouverture, et si rien n'a encore été saisi
@@ -262,15 +262,13 @@ function recevoir(snap) {
   var premiere = profil === null && pr !== null;
   profil = pr;
   if (premiere) remplirProfil();
-  else if (besoinPerso && el("form-besoin").checkValidity()) calculerBesoin(false);
-  else if (!historique.length) el("resultat-besoin").innerHTML = "";
+  afficherBesoin();
   afficher(); afficherCarnet();
 }
 function remplirProfil() {
   var f = el("form-besoin");
   if (!profil) return;
   ["sexe", "age", "poids", "taille", "nap"].forEach(function (k) { if (profil[k] != null) f[k].value = profil[k]; });
-  if (f.checkValidity()) calculerBesoin(false);
 }
 
 function demarrer() {
@@ -304,30 +302,38 @@ el("form-besoin").addEventListener("submit", function (e) {
   calculerBesoin(true);
 });
 function calculerBesoin(garder) {
+  var f = el("form-besoin"), mb = mbFormulaire();
+  if (!mb) return;
+  var besoin = mb * parseFloat(f.nap.value);
+  if (garder) {
+    garderBesoin(besoin, parseFloat(String(f.poids.value).replace(",", ".")), false);
+    profil = { sexe: f.sexe.value, age: f.age.value, poids: f.poids.value, taille: f.taille.value, nap: f.nap.value };
+    sauverProfil();
+  } else if (!besoinPerso) besoinPerso = Math.round(besoin);
+  afficherBesoin(); afficher(); afficherCarnet();
+}
+function mbFormulaire() { // métabolisme de base (kcal) d'après les cases, ou null si elles ne sont pas remplies
   var f = el("form-besoin");
   var age = parseFloat(f.age.value), P = parseFloat(String(f.poids.value).replace(",", ".")),
-      T = parseFloat(f.taille.value) / 100, nap = parseFloat(f.nap.value), h = f.sexe.value === "h";
-  if (!(age > 0 && P > 0 && T > 0)) return;
+      T = parseFloat(f.taille.value) / 100, h = f.sexe.value === "h";
+  if (!(age > 0 && P > 0 && T > 0)) return null;
   var mbMJ = age >= 18
     ? (h ? 1.083 : 0.963) * Math.pow(P, 0.48) * Math.pow(T, 0.5) * Math.pow(age, -0.13)
     : (h ? 0.068 * P + 0.574 * T + 2.157 : 0.035 * P + 1.948 * T + 0.837);
-  var mb = mbMJ * 1000 / 4.184, besoin = mb * nap;
-  if (garder) {
-    var auj = isoJour(new Date());
-    historique = historique.filter(function (x) { return x.d !== auj; });
-    historique.push({ d: auj, kcal: Math.round(besoin), poids: P });
-    historique.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
-    profil = { sexe: f.sexe.value, age: f.age.value, poids: f.poids.value, taille: f.taille.value, nap: f.nap.value };
-    besoinPerso = Math.round(besoin);
-    sauverProfil();
-  } else if (!besoinPerso) besoinPerso = Math.round(besoin);
+  return mbMJ * 1000 / 4.184;
+}
+function afficherBesoin() { // affiche le besoin gardé (le plus récent : calculé ou entré à la main)
+  var besoin = besoinPerso, mb = mbFormulaire();
+  if (!besoin) { el("resultat-besoin").innerHTML = ""; return; }
+  var dernier = historique[historique.length - 1], manuel = !!(dernier && dernier.manuel);
+  el("form-besoin-manuel").kcal.value = Math.round(besoin);
   function arr(x) { return Math.round(x / 10) * 10; }
   el("resultat-besoin").innerHTML =
     '<div class="card cal-bilan">' +
-      "<h3>Ton besoin : environ " + nb(arr(besoin), 0) + " kcal par jour</h3>" +
+      "<h3>Ton besoin : " + (manuel ? nb(Math.round(besoin), 0) + " kcal par jour (entré à la main)" : "environ " + nb(arr(besoin), 0) + " kcal par jour") + "</h3>" +
       '<div class="infos">' +
-        info("Énergie par jour", nb(arr(besoin), 0) + " kcal", nb(Math.round(besoin * 4.184 / 10) * 10, 0) + " kJ") +
-        info("Au repos (métabolisme de base)", nb(arr(mb), 0) + " kcal", nb(Math.round(mb * 4.184 / 10) * 10, 0) + " kJ") +
+        info("Énergie par jour", nb(manuel ? Math.round(besoin) : arr(besoin), 0) + " kcal", nb(Math.round(besoin * 4.184 / 10) * 10, 0) + " kJ") +
+        (mb ? info("Au repos (métabolisme de base)", nb(arr(mb), 0) + " kcal", nb(Math.round(mb * 4.184 / 10) * 10, 0) + " kJ") : "") +
       "</div>" +
       "<h3>Répartition conseillée</h3>" +
       '<div class="infos">' +
@@ -337,12 +343,27 @@ function calculerBesoin(garder) {
       "</div>" +
       '<p class="small">Repas conseillés : petit-déjeuner 25 % (' + nb(arr(besoin * 0.25), 0) + " kcal), déjeuner 35 % (" +
         nb(arr(besoin * 0.35), 0) + " kcal), goûter 10 % (" + nb(arr(besoin * 0.10), 0) + " kcal), dîner 30 % (" + nb(arr(besoin * 0.30), 0) + " kcal).</p>" +
-      '<p class="small">C\'est une estimation : le besoin réel varie d\'une personne à l\'autre. Ton besoin est gardé dans ton compte : ta recette et ton carnet y sont comparés.</p>' +
+      '<p class="small">' + (manuel ? "" : "C'est une estimation : le besoin réel varie d'une personne à l'autre. ") + "Ton besoin est gardé dans ton compte : ta recette et ton carnet y sont comparés.</p>" +
       htmlHistorique() +
       '<p><button type="button" class="btn btn-light" id="besoin-oublier">Oublier mon besoin</button></p>' +
     "</div>";
-  afficher(); afficherCarnet();
 }
+function garderBesoin(kcal, poids, manuel) { // nouveau besoin à partir d'aujourd'hui
+  var auj = isoJour(new Date()), x = { d: auj, kcal: Math.round(kcal), poids: poids > 0 ? poids : null };
+  if (manuel) x.manuel = true;
+  historique = historique.filter(function (h) { return h.d !== auj; });
+  historique.push(x);
+  historique.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+  besoinPerso = x.kcal;
+}
+el("form-besoin-manuel").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var k = parseFloat(e.target.kcal.value);
+  if (!(k >= 800 && k <= 6000)) return;
+  garderBesoin(k, parseFloat(String(el("form-besoin").poids.value).replace(",", ".")), true);
+  sauverProfil();
+  afficherBesoin(); afficher(); afficherCarnet();
+});
 function besoinLe(iso) {
   if (!historique.length) return null;
   var b = historique[0].kcal; // avant le premier calcul : on prend le premier besoin connu
@@ -353,8 +374,8 @@ function htmlHistorique() {
   if (historique.length < 2) return '<p class="small">Si ton poids change dans l\'année, modifie-le et appuie de nouveau sur « Calculer » : ton carnet utilisera le nouveau besoin à partir de ce jour.</p>';
   return '<h3>Évolution de ton besoin</h3><ul class="cal-jour-liste">' + historique.slice().reverse().map(function (h) {
     return "<li><span>" + new Date(h.d + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) +
-      (h.poids ? " · " + nb(h.poids, 1) + " kg" : "") + "</span><span><strong>" + nb(Math.round(h.kcal / 10) * 10, 0) + " kcal</strong></span></li>";
-  }).join("") + '</ul><p class="small">Modifie ton poids et appuie sur « Calculer » à chaque changement.</p>';
+      (h.poids ? " · " + nb(h.poids, 1) + " kg" : "") + (h.manuel ? " · entré à la main" : "") + "</span><span><strong>" + nb(Math.round(h.kcal / 10) * 10, 0) + " kcal</strong></span></li>";
+  }).join("") + '</ul><p class="small">Modifie ton poids et appuie sur « Calculer » à chaque changement, ou entre ton besoin à la main.</p>';
 }
 /* Les fenêtres « Es-tu sûr ? » du navigateur sont bloquées dans une page Claude : on demande un second appui. */
 function confirmer(bouton, texte, action) {
@@ -485,7 +506,7 @@ el("recuperer").addEventListener("change", function (e) {
     var profilChange = false;
     if (Array.isArray(d.historique)) d.historique.forEach(function (h) {
       if (h && h.d && +h.kcal > 0 && !historique.some(function (x) { return x.d === String(h.d).slice(0, 10); })) {
-        historique.push({ d: String(h.d).slice(0, 10), kcal: Math.round(+h.kcal), poids: +h.poids || null }); profilChange = true;
+        historique.push(h.manuel ? { d: String(h.d).slice(0, 10), kcal: Math.round(+h.kcal), poids: +h.poids || null, manuel: true } : { d: String(h.d).slice(0, 10), kcal: Math.round(+h.kcal), poids: +h.poids || null }); profilChange = true;
       }
     });
     historique.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
@@ -497,7 +518,7 @@ el("recuperer").addEventListener("change", function (e) {
     Object.keys(semaines).forEach(sauverSemaine);
     if (profilChange) sauverProfil();
     el("sauvegarde-msg").textContent = "Récupéré : " + ajoutes + " repas ajoutés" + (profilChange ? ", besoin retrouvé" : "") + ".";
-    afficher(); afficherCarnet();
+    afficherBesoin(); afficher(); afficherCarnet();
   };
   lecteur.readAsText(fichier);
 });

@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Calories et macros</title>
   <meta name="description" content="Calcule ton besoin en énergie, les calories et les macros de tes repas, et tiens ton carnet de la semaine.">
-  <link rel="stylesheet" href="style.css?v=202612070703">
+  <link rel="stylesheet" href="style.css?v=202612080200">
 </head>
 <body class="page-calories">
   <header class="site-header">
@@ -120,6 +120,11 @@
         </label>
         <button class="btn" type="submit">Calculer</button>
       </form>
+      <form id="form-besoin-manuel" class="card cal-form">
+        <label class="cal-large">Ou entre ton besoin toi-même (kcal par jour), par exemple celui donné par un médecin ou un diététicien
+          <input name="kcal" type="number" min="800" max="6000" step="1" inputmode="numeric" required></label>
+        <button class="btn" type="submit">Enregistrer ce besoin</button>
+      </form>
       <div id="resultat-besoin" aria-live="polite"></div>
     </section>
 
@@ -148,7 +153,7 @@
     </div>
   </footer>
 
-  <script src="calories-data.js?v=202612070703"></script>
-  <script src="calories.js?v=202612070703"></script>
+  <script src="calories-data.js?v=202612080200"></script>
+  <script src="calories.js?v=202612080200"></script>
 </body>
 </html>
